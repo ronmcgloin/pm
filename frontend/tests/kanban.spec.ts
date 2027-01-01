@@ -179,3 +179,47 @@ test("reloads the newer board when another tab saved first", async ({ page }) =>
   await reloadSavedBoard(page);
   await expect(title).toHaveValue("Retry");
 });
+
+test.describe("touch", () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+
+  test("swiping over a card scrolls, while press and hold drags it", async ({ page }) => {
+    await page.goto("/");
+    const column = page.getByTestId("column-col-backlog");
+    const heading = column.getByTestId("card-card-1").getByText("Align roadmap themes");
+    await heading.scrollIntoViewIfNeeded();
+    const client = await page.context().newCDPSession(page);
+    const revision = async () => (await (await page.request.get("/api/board")).json()).revision;
+    const before = await revision();
+
+    async function touch(distance: number, hold: number) {
+      const box = await heading.boundingBox();
+      if (!box) throw new Error("Missing card");
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await page.waitForTimeout(hold);
+      for (let step = 1; step <= 15; step++) {
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchMove", touchPoints: [{ x, y: y + (distance * step) / 15 }],
+        });
+        await page.waitForTimeout(16);
+      }
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+
+    const start = await page.evaluate(() => window.scrollY);
+    await touch(-200, 0);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start + 50);
+    expect(await revision()).toBe(before);
+
+    await heading.scrollIntoViewIfNeeded();
+    const target = await column.getByTestId("card-card-2").boundingBox();
+    const source = await heading.boundingBox();
+    if (!target || !source) throw new Error("Missing card");
+    await touch(target.y + target.height / 2 - source.y, 400);
+    await reloadSavedBoard(page);
+    await expect(column.getByRole("article").first()).toContainText("Gather customer signals");
+    expect(await revision()).toBe(before + 1);
+  });
+});

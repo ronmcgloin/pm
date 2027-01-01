@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   pointerWithin,
@@ -25,8 +26,12 @@ export const KanbanBoard = ({ board, onChange, children }: KanbanBoardProps) => 
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: 6 },
+    }),
+    // Press and hold to drag, so swiping over a card still scrolls the page.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
     })
   );
 
@@ -73,10 +78,10 @@ export const KanbanBoard = ({ board, onChange, children }: KanbanBoardProps) => 
     }));
   };
 
-  const handleEditCard = (card: Card) => {
+  const handleEditCard = (cardId: string, changes: Partial<Card>) => {
     onChange((prev) => ({
       ...prev,
-      cards: { ...prev.cards, [card.id]: card },
+      cards: { ...prev.cards, [cardId]: { ...prev.cards[cardId], ...changes } },
     }));
   };
 

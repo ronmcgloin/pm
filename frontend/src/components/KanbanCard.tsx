@@ -7,12 +7,13 @@ import type { Card } from "@/lib/kanban";
 
 type KanbanCardProps = {
   card: Card;
-  onEdit: (card: Card) => void;
+  onEdit: (cardId: string, changes: Partial<Card>) => void;
   onDelete: (cardId: string) => void;
 };
 
 export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
-  const [editing, setEditing] = useState(false);
+  // The card as it was when its form opened.
+  const [editing, setEditing] = useState<Card | null>(null);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
 
@@ -34,19 +35,23 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
     >
       {editing ? (
         <CardForm
-          card={card}
+          card={editing}
           onSave={(title, details) => {
-            onEdit({ ...card, title, details });
-            setEditing(false);
+            // Save only what the user changed. The AI or another tab may have edited the rest.
+            const changes: Partial<Card> = {};
+            if (title !== editing.title.trim()) changes.title = title;
+            if (details !== editing.details.trim()) changes.details = details;
+            if (Object.keys(changes).length) onEdit(card.id, changes);
+            setEditing(null);
           }}
-          onCancel={() => setEditing(false)}
+          onCancel={() => setEditing(null)}
         />
       ) : (
         <>
           <div
             {...attributes}
             {...listeners}
-            className="cursor-grab touch-none [overflow-wrap:anywhere] active:cursor-grabbing"
+            className="cursor-grab touch-manipulation [overflow-wrap:anywhere] active:cursor-grabbing"
           >
             <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
               {card.title}
@@ -58,7 +63,7 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
           <div className="mt-3 flex items-center justify-between text-xs font-semibold">
             <button
               type="button"
-              onClick={() => setEditing(true)}
+              onClick={() => setEditing(card)}
               className="py-1 text-[var(--secondary-purple)] hover:underline"
               aria-label={`Edit ${card.title}`}
             >

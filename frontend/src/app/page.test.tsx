@@ -43,3 +43,24 @@ it("reports a failed logout and lets the user retry", async () => {
   expect(await screen.findByLabelText("Username")).toBeVisible();
   expect(screen.queryByLabelText("Column title")).not.toBeInTheDocument();
 });
+
+it("explains a lost edit when the session has ended, but not a normal logout", async () => {
+  const request = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ username: "user" }))
+    .mockResolvedValueOnce(Response.json({ board: initialData, revision: 1 }))
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(Response.json({ username: "user" }))
+    .mockResolvedValueOnce(Response.json({ board: initialData, revision: 1 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", request);
+  const user = userEvent.setup();
+  render(<Home />);
+  await user.type(await screen.findByDisplayValue("Backlog"), " ideas{Enter}");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your last change was not saved");
+  await user.type(screen.getByLabelText("Username"), "user");
+  await user.type(screen.getByLabelText("Password"), "password");
+  await user.click(screen.getByRole("button", { name: "Sign in" }));
+  await user.click(await screen.findByRole("button", { name: "Log out" }));
+  expect(await screen.findByLabelText("Username")).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Workspace } from "./Workspace";
 import { initialData } from "@/lib/kanban";
 
@@ -185,4 +185,65 @@ it("returns to sign-in when the chat session expires", async () => {
   openBoard();
   await ask();
   await waitFor(() => expect(signOut).toHaveBeenCalledOnce());
+});
+
+const card = () => within(screen.getByTestId("card-card-1"));
+
+it("keeps an AI edit when saving a form that was already open", async () => {
+  const updated = structuredClone(snapshot);
+  updated.revision = 8;
+  updated.board.cards["card-1"].details = "From the AI";
+  request.mockResolvedValueOnce(Response.json(snapshot))
+    .mockResolvedValueOnce(Response.json({ reply: "Updated.", snapshot: updated }))
+    .mockImplementationOnce(async (_, options) => Response.json({
+      board: JSON.parse(options?.body as string).board, revision: 9,
+    }));
+  openBoard();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit Align roadmap themes" }));
+  await ask();
+  fireEvent.change(card().getByLabelText("Card title"), { target: { value: "My title" } });
+  fireEvent.click(card().getByRole("button", { name: "Save" }));
+  expect(await card().findByText("My title")).toBeVisible();
+  expect(card().getByText("From the AI")).toBeVisible();
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  const write = JSON.parse(request.mock.calls[2][1]?.body as string);
+  expect(write.board.cards["card-1"]).toEqual({ id: "card-1", title: "My title", details: "From the AI" });
+});
+
+it.each(["chat", "save"])("keeps an open form and shows the latest board after a %s conflict", async (source) => {
+  const latest = structuredClone(snapshot);
+  latest.revision = 8;
+  latest.board.columns[1].title = "Other tab";
+  request.mockResolvedValueOnce(Response.json(snapshot))
+    .mockResolvedValueOnce(new Response(null, { status: 409 }))
+    .mockResolvedValueOnce(Response.json(latest))
+    .mockImplementationOnce(async (_, options) => Response.json({
+      board: JSON.parse(options?.body as string).board, revision: 9,
+    }));
+  openBoard();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit Align roadmap themes" }));
+  fireEvent.change(card().getByLabelText("Details"), { target: { value: "Long draft" } });
+  if (source === "chat") await ask();
+  else rename(screen.getByDisplayValue("Backlog"), "Rejected");
+  expect(await screen.findByDisplayValue("Other tab")).toBeVisible();
+  expect(await screen.findByRole("alert")).toHaveTextContent(/board changed|changed the board/);
+  expect(screen.getByDisplayValue("Backlog")).toBeVisible();
+  expect(card().getByLabelText("Details")).toHaveValue("Long draft");
+  fireEvent.click(card().getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Saved")).toBeVisible();
+  const write = JSON.parse(request.mock.calls[3][1]?.body as string);
+  expect(write.revision).toBe(8);
+  expect(write.board.columns[1].title).toBe("Other tab");
+  expect(write.board.cards["card-1"].details).toBe("Long draft");
+});
+
+it("restores the last confirmed board if the refresh after a conflict fails", async () => {
+  request.mockResolvedValueOnce(Response.json(snapshot))
+    .mockResolvedValueOnce(new Response(null, { status: 409 }))
+    .mockResolvedValueOnce(new Response(null, { status: 500 }));
+  openBoard();
+  const title = await screen.findByDisplayValue("Backlog");
+  rename(title, "Rejected");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not save");
+  expect(title).toHaveValue("Backlog");
 });

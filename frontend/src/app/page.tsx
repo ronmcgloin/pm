@@ -7,7 +7,11 @@ import { SignInForm } from "@/components/SignInForm";
 export default function Home() {
   const [username, setUsername] = useState<string | null>();
   const [error, setError] = useState("");
-  const signOut = useCallback(() => setUsername(null), []);
+  const [notice, setNotice] = useState("");
+  const signOut = useCallback((reason = "") => {
+    setNotice(reason);
+    setUsername(null);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,7 +46,7 @@ export default function Home() {
     );
   }
 
-  if (username === null) return <SignInForm onSignIn={setUsername} />;
+  if (username === null) return <SignInForm notice={notice} onSignIn={setUsername} />;
 
   return <Workspace username={username} onSignOut={signOut} />;
 }

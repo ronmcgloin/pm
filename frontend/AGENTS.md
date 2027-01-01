@@ -16,7 +16,7 @@ React 19, strict TypeScript and Tailwind CSS 4. The `@/` alias resolves to `src/
 - `src/components/Workspace.tsx` loads the signed-in user's board. It displays
   pending changes immediately, saves them in order and waits for saves before
   logout. It refreshes on tab return or history restoration, returns to sign-in
-  on HTTP 401 and reloads on HTTP 409.
+  on HTTP 401 with a reason and refreshes in place on HTTP 409, keeping open forms.
 - `src/components/KanbanBoard.tsx` takes the board and an update callback.
   It tracks the active drag ID and handles renames, additions, edits, deletions
   and drops. The stored board is the only source of initial data at runtime.
@@ -25,9 +25,10 @@ React 19, strict TypeScript and Tailwind CSS 4. The `@/` alias resolves to `src/
   `CardForm.tsx` handles creation and editing.
   It trims inputs, rejects blank titles and keeps unsaved drafts local.
 - `KanbanCard.tsx` renders a sortable card with Edit and Remove actions.
-  Only the card text starts a drag. Empty details display a placeholder.
+  Only the card text starts a drag. Saving a form sends only the changed fields. Empty details display a placeholder.
   `KanbanCardPreview.tsx` renders the drag overlay. The board uses a dnd-kit
-  pointer sensor with a six-pixel activation distance. `pointerWithin` keeps
+  mouse sensor with a six-pixel activation distance and a touch sensor with a
+  200 ms hold, so swipes scroll the page. `pointerWithin` keeps
   the target under the pointer even when an empty column is very tall.
 
 ## Board behavior

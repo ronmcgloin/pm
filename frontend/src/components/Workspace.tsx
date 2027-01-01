@@ -4,7 +4,15 @@ import { ChatSidebar, ChatIcon, type Message } from "@/components/ChatSidebar";
 import type { BoardData } from "@/lib/kanban";
 
 type Snapshot = { board: BoardData; revision: number };
-type WorkspaceProps = { username: string; onSignOut: () => void };
+type WorkspaceProps = { username: string; onSignOut: (reason?: string) => void };
+
+// Returns null when the session has ended.
+async function readBoard(signal?: AbortSignal): Promise<Snapshot | null> {
+  const response = await fetch("/api/board", { signal });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error();
+  return response.json();
+}
 
 export function Workspace({ username, onSignOut }: WorkspaceProps) {
   const [board, setBoard] = useState<BoardData | null>(null);
@@ -31,13 +39,11 @@ export function Workspace({ username, onSignOut }: WorkspaceProps) {
       if (saving.current) return;
       const previous = confirmed.current;
       try {
-        const response = await fetch("/api/board", { signal });
+        const snapshot = await readBoard(signal);
         if (signal.aborted) return;
-        if (response.status === 401) return onSignOut();
-        if (!response.ok) throw new Error();
-        const snapshot: Snapshot = await response.json();
+        if (!snapshot) return onSignOut("Your session ended. Please sign in again.");
         // A save or a newer read may have finished while this request was in flight.
-        if (signal.aborted || saving.current || previous !== confirmed.current) return;
+        if (saving.current || previous !== confirmed.current) return;
         confirmed.current = snapshot;
         setBoard(snapshot.board);
         setStatus("");
@@ -84,12 +90,19 @@ export function Workspace({ username, onSignOut }: WorkspaceProps) {
           body: JSON.stringify({ board: queue.current[0], revision: lastSaved.revision }),
         });
         if (response.status === 401) {
-          onSignOut();
+          onSignOut("Your session ended. Your last change was not saved.");
           return false;
         }
         if (response.status === 409) {
+          const latest = await readBoard();
+          if (!latest) {
+            onSignOut("Your session ended. Your last change was not saved.");
+            return false;
+          }
+          // Edits queued during the read were based on the outdated board.
           queue.current = [];
-          setBoard(null);
+          confirmed.current = latest;
+          setBoard(latest.board);
           setStatus("");
           setError("Your changes were not saved. Another session changed the board. Review the latest version and try again.");
           return false;
@@ -138,10 +151,16 @@ export function Workspace({ username, onSignOut }: WorkspaceProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history, revision: confirmed.current.revision }),
       });
-      if (response.status === 401) return onSignOut();
+      if (response.status === 401) return onSignOut("Your session ended. Your message was not sent.");
       if (response.status === 409) {
+        const previous = confirmed.current;
+        const latest = await readBoard();
+        if (!latest) return onSignOut("Your session ended. Your message was not sent.");
+        if (!saving.current && previous === confirmed.current) {
+          confirmed.current = latest;
+          setBoard(latest.board);
+        }
         setChatError("The board changed. Review it and send your message again.");
-        if (!saving.current) setBoard(null);
         return;
       }
       if (!response.ok) throw new Error();

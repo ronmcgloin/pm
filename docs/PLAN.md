@@ -38,7 +38,7 @@ When a check fails, identify and document the cause before changing the code.
 - Use the [project palette](../AGENTS.md) with locally bundled Space Grotesk
   headings and Manrope body text. Keep the five column IDs and order fixed.
   Each card appears once. Its column's `cardIds` array sets the display order.
-- Drag by the card text. The pointer determines the target. Dropping on a
+- Drag by the card text. On touch screens, press and hold first. The pointer determines the target. Dropping on a
   column appends the card. Dropping on a card in another column inserts before
   it. Within a column, the card moves to the target index.
 - Save moves and removals immediately. Commit a column rename on Enter or blur.

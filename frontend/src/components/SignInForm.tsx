@@ -3,8 +3,10 @@ import { useState, type FormEvent } from "react";
 const inputStyle =
   "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-normal outline-none focus:border-[var(--primary-blue)] focus:ring-2 focus:ring-sky-100";
 
-export function SignInForm({ onSignIn }: { onSignIn: (username: string) => void }) {
-  const [error, setError] = useState("");
+type SignInFormProps = { notice: string; onSignIn: (username: string) => void };
+
+export function SignInForm({ notice, onSignIn }: SignInFormProps) {
+  const [error, setError] = useState(notice);
   const [pending, setPending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

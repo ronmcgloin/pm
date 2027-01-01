@@ -11,7 +11,7 @@ type KanbanColumnProps = {
   cards: Card[];
   onRename: (columnId: string, title: string) => void;
   onAddCard: (columnId: string, title: string, details: string) => void;
-  onEditCard: (card: Card) => void;
+  onEditCard: (cardId: string, changes: Partial<Card>) => void;
   onDeleteCard: (columnId: string, cardId: string) => void;
 };
 
