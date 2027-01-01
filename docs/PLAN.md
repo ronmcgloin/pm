@@ -2,8 +2,7 @@
 
 ## Current checkpoint
 
-Parts 1–8 are approved. The user requested Parts 9 and 10 together.
-Verify Part 9 before integrating the sidebar and review both parts together.
+All ten parts are approved. The MVP is complete.
 
 ## How to use this plan
 
@@ -179,7 +178,7 @@ When a check fails, identify and document the cause before changing the code.
 - [x] **Tests** - Mock follow-ups, reply-only responses, each operation, mixed batches, invalid targets, malformed output, concurrent edits, provider failure and unauthenticated access. Verify a failed batch changes nothing. Check structured output live with a sample board.
   - All 67 backend tests passed. In Docker, a live request created, renamed and moved three different sample cards in one revision. The follow-up identified Review and left the revision and board unchanged.
 - **Success** - A valid batch persists as one change. A question alone leaves the board intact. No chat transcript is stored by the app.
-- [ ] **Approval** - Review with Part 10 as requested.
+- [x] **Approval** - User approved Parts 9 and 10 together.
 
 ## Part 10 - Integrate the AI sidebar
 
@@ -188,10 +187,14 @@ was just “operations list”. The schema accepted any nonblank text without
 describing the expected confirmation. The session expiry test also finished
 before React processed the pending state reset.
 
-- [ ] Build a responsive sidebar using the existing palette and typography. Include a message list, labeled input, send action, pending state and clear error feedback.
-- [ ] Keep the conversation in page memory and send prior turns with each new question. Clear it on reload or logout. Prevent duplicate submissions while waiting.
-- [ ] Render the saved board returned by chat immediately. Keep manual changes and AI updates in sync and leave the board usable after an AI error.
-- [ ] **Tests** - Run frontend and backend suites. In Playwright, cover a follow-up, a reply without edits, a multi-card update, failure recovery and sidebar close/reopen. Confirm reload and logout clear chat while edits persist. Check keyboard use and narrow and wide layouts.
-- [ ] **Tests** - Start the packaged app and verify the full sign-in, manual edit, AI update, reload and logout flow using a test board.
+- [x] Build a responsive sidebar using the existing palette and typography. Include a message list, labeled input, send action, pending state and clear error feedback.
+- [x] Keep the conversation in page memory and send prior turns with each new question. Clear it on reload or logout. Prevent duplicate submissions while waiting.
+- [x] Render the saved board returned by chat immediately. Keep manual changes and AI updates in sync and leave the board usable after an AI error.
+- [x] **Tests** - Run frontend and backend suites. In Playwright, cover a follow-up, a reply without edits, a multi-card update, failure recovery and sidebar close/reopen. Confirm reload and logout clear chat while edits persist. Check keyboard use and narrow and wide layouts.
+- [x] **Tests** - Start the packaged app and verify the full sign-in, manual edit, AI update, reload and logout flow using a test board.
+  - On 2027-01-01, lint, the build, 25 frontend tests and 67 backend tests passed. All 13 Chromium tests passed serially against an isolated Docker container.
+  - The live flow passed in an isolated Compose project. A question left the board unchanged. One request moved, renamed and created cards in a single revision, and the reply named each card and destination. Reload and logout cleared chat. The board matched after container recreation.
+  - The session expiry test passed five consecutive runs. Checked the sidebar at 390 and 1440 pixels.
+  - Running several browser suites at once caused stalled requests and connection resets, with and without Docker. The same tests passed serially. The underlying cause is not confirmed. Keep browser runs serial.
 - **Success** - Users can chat and see saved AI edits without refreshing. Manual board controls remain usable and only the board persists.
-- [ ] **Approval** - Pause for final MVP review.
+- [x] **Approval** - User approved Parts 9 and 10, completing the MVP.
