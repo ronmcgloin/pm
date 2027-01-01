@@ -59,6 +59,7 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+/backend/kanban.sqlite3*
 
 # Flask stuff:
 instance/
@@ -173,4 +174,8 @@ cython_debug/
 .pypirc
 
 .DS_Store
+
+# Machine-specific Docker build settings
+compose.override.yaml
+build-ca.pem
 
