@@ -13,6 +13,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
+import { Logo } from "@/components/icons";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { createId, moveCard, type BoardData, type Card } from "@/lib/kanban";
 
@@ -107,38 +108,14 @@ export const KanbanBoard = ({ board, onChange, children }: KanbanBoardProps) => 
   const activeCard = activeCardId ? board.cards[activeCardId] : null;
 
   return (
-    <div className="@container relative overflow-hidden">
-      <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
-
-      <main className="relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-10 px-6 pb-16 pt-12">
-        <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-                Single Board Kanban
-              </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
-                Kanban Studio
-              </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--gray-text)]">
-                Keep momentum visible. Rename columns, drag cards between stages,
-                and capture quick notes without getting buried in settings.
-              </p>
-            </div>
-            {children}
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            {board.columns.map((column) => (
-              <div
-                key={column.id}
-                className="flex items-center gap-2 rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-yellow)]" />
-                {column.title}
-              </div>
-            ))}
-          </div>
+    <div className="@container">
+      <main className="flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top_left,#209dd71f,transparent_50%),radial-gradient(ellipse_at_bottom_right,#7539911a,transparent_50%)] @min-[640px]:h-dvh">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--stroke)] bg-white px-4 py-3">
+          <Logo />
+          <h1 className="mr-auto font-display text-2xl font-semibold tracking-tight text-[var(--navy-dark)]">
+            Kanban Studio
+          </h1>
+          {children}
         </header>
 
         <DndContext
@@ -149,7 +126,7 @@ export const KanbanBoard = ({ board, onChange, children }: KanbanBoardProps) => 
           onDragCancel={() => setActiveCardId(null)}
           onDragEnd={handleDragEnd}
         >
-          <section className="grid gap-6 @min-[580px]:grid-cols-2 @min-[930px]:grid-cols-5 @min-[930px]:@max-[1280px]:gap-3">
+          <section className="relative grid min-h-0 flex-1 gap-3 p-4 @min-[640px]:grid-cols-[repeat(5,minmax(200px,1fr))] @min-[640px]:grid-rows-[minmax(0,1fr)] @min-[640px]:overflow-x-auto">
             {board.columns.map((column) => (
               <KanbanColumn
                 key={column.id}
@@ -164,9 +141,7 @@ export const KanbanBoard = ({ board, onChange, children }: KanbanBoardProps) => 
           </section>
           <DragOverlay>
             {activeCard ? (
-              <div className="w-[260px]">
-                <KanbanCardPreview card={activeCard} />
-              </div>
+              <KanbanCardPreview card={activeCard} />
             ) : null}
           </DragOverlay>
         </DndContext>

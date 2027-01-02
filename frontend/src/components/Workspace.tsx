@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { KanbanBoard } from "@/components/KanbanBoard";
-import { ChatSidebar, ChatIcon, type Message } from "@/components/ChatSidebar";
+import { ChatSidebar, type Message } from "@/components/ChatSidebar";
+import { ChatIcon } from "@/components/icons";
 import type { BoardData } from "@/lib/kanban";
 
 type Snapshot = { board: BoardData; revision: number };
@@ -254,8 +255,8 @@ export function Workspace({ username, onSignOut }: WorkspaceProps) {
               <ChatIcon />
               {pending ? "Thinking..." : "AI chat"}
             </button>
-            {error && <p role="alert" className="max-w-sm text-red-700">{error}</p>}
           </div>
+          {error && <p role="alert" className="basis-full text-sm text-red-700">{error}</p>}
         </KanbanBoard>
       </div>
       {chatOpen && (

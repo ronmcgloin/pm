@@ -25,7 +25,7 @@ export const CardForm = ({ card, onSave, onCancel }: CardFormProps) => {
         placeholder="Card title"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        className="w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none focus:border-[var(--primary-blue)] @min-[930px]:@max-[1280px]:px-2 @min-[930px]:@max-[1280px]:text-xs"
+        className="w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none focus:border-[var(--primary-blue)]"
       />
       <textarea
         aria-label="Details"
@@ -33,7 +33,7 @@ export const CardForm = ({ card, onSave, onCancel }: CardFormProps) => {
         rows={4}
         value={details}
         onChange={(event) => setDetails(event.target.value)}
-        className="w-full resize-y rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none focus:border-[var(--primary-blue)] @min-[930px]:@max-[1280px]:px-2 @min-[930px]:@max-[1280px]:text-xs"
+        className="w-full resize-y rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none focus:border-[var(--primary-blue)]"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button

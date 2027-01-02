@@ -59,12 +59,31 @@ test("serves the production assets alongside the API", async ({ page, request })
   expect(await missing.json()).toEqual({ detail: "Not Found" });
 });
 
+test("fills wide screens and scrolls only the board on narrow ones", async ({ page }) => {
+  await page.goto("/");
+  const first = page.getByTestId("column-col-backlog");
+  const last = page.getByTestId("column-col-done");
+  const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await expect(last).toBeInViewport({ ratio: 1 });
+  const left = await first.boundingBox();
+  const right = await last.boundingBox();
+  if (!left || !right) throw new Error("Missing column");
+  expect(left.x).toBeLessThan(40);
+  expect(right.x + right.width).toBeGreaterThan(1880);
+  await page.setViewportSize({ width: 800, height: 1000 });
+  await expect(last).not.toBeInViewport();
+  expect(await pageWidth()).toBe(800);
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  expect(await pageWidth()).toBe(800);
+});
+
 test("saves a column rename on Enter or blur, rejecting blank titles", async ({ page }) => {
   await page.goto("/");
   const title = page.getByTestId("column-col-backlog").getByLabel("Column title");
   await title.fill("Ideas");
   await title.press("Enter");
-  await expect(page.locator("header").getByText("Ideas")).toBeVisible();
   await reloadSavedBoard(page);
   await expect(title).toHaveValue("Ideas");
   await title.fill("   ");

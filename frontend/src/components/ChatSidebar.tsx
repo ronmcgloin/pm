@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ChatIcon, CloseIcon } from "@/components/icons";
 
 export type Message = { role: "user" | "assistant"; content: string };
 
@@ -11,15 +12,6 @@ type ChatProps = {
   onSend: () => void;
   onClose: () => void;
 };
-
-export function ChatIcon() {
-  return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 4h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 3v-5a4 4 0 0 1-1-2V8a4 4 0 0 1 4-4Z" />
-      <path d="M8 10h8m-8 4h5" />
-    </svg>
-  );
-}
 
 export function ChatSidebar({ history, draft, onDraft, pending, error, onSend, onClose }: ChatProps) {
   const input = useRef<HTMLTextAreaElement>(null);
@@ -40,8 +32,8 @@ export function ChatSidebar({ history, draft, onDraft, pending, error, onSend, o
       }}
       className="sticky top-0 z-10 flex h-dvh w-full shrink-0 flex-col border-l border-[var(--stroke)] bg-white shadow-[var(--shadow)] md:w-[340px] 2xl:w-[380px]"
     >
-      <div className="flex items-center gap-3 border-b border-[var(--stroke)] p-5">
-        <div className="rounded-xl bg-[var(--navy-dark)] p-2.5 text-white"><ChatIcon /></div>
+      <div className="flex items-center gap-3 border-b border-[var(--stroke)] px-5 py-3">
+        <div className="rounded-xl bg-[var(--navy-dark)] p-3 text-white"><ChatIcon /></div>
         <h2 className="flex-1 font-display text-xl font-semibold">Board assistant</h2>
         <button
           type="button"
@@ -49,9 +41,7 @@ export function ChatSidebar({ history, draft, onDraft, pending, error, onSend, o
           onClick={onClose}
           className="rounded-full p-2 text-slate-600 hover:bg-slate-100"
         >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <path d="m5 5 10 10M15 5 5 15" />
-          </svg>
+          <CloseIcon />
         </button>
       </div>
       <div ref={log} role="log" aria-label="Conversation" className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 text-sm leading-6">

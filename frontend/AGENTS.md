@@ -24,12 +24,19 @@ React 19, strict TypeScript and Tailwind CSS 4. The `@/` alias resolves to `src/
   sortable list and add button. Renames commit on blur or Enter.
   `CardForm.tsx` handles creation and editing.
   It trims inputs, rejects blank titles and keeps unsaved drafts local.
-- `KanbanCard.tsx` renders a sortable card with Edit and Remove actions.
+- `KanbanCard.tsx` renders a sortable card with Edit and Delete icon buttons.
   Only the card text starts a drag. Saving a form sends only the changed fields. Empty details display a placeholder.
   `KanbanCardPreview.tsx` renders the drag overlay. The board uses a dnd-kit
   mouse sensor with a six-pixel activation distance and a touch sensor with a
   200 ms hold, so swipes scroll the page. `pointerWithin` keeps
   the target under the pointer even when an empty column is very tall.
+
+- `icons.tsx` holds the shared inline SVG icons and the logo. Icon-only buttons
+  need an `aria-label`.
+- Layout: the board fills the window. Five equal columns share the full width and
+  scroll their own cards. If they do not fit at 200 px each, only the board scrolls
+  sideways. Below 640 px of board width, columns stack and the page scrolls.
+  Breakpoints are container queries, so an open chat sidebar counts.
 
 ## Board behavior
 

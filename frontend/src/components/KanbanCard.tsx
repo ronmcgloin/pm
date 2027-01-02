@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CardForm } from "@/components/CardForm";
+import { DeleteIcon, EditIcon } from "@/components/icons";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
@@ -10,6 +11,9 @@ type KanbanCardProps = {
   onEdit: (cardId: string, changes: Partial<Card>) => void;
   onDelete: (cardId: string) => void;
 };
+
+const iconButton =
+  "grid size-7 place-items-center rounded-lg text-[var(--gray-text)] transition-colors pointer-coarse:size-9";
 
 export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
   // The card as it was when its form opened.
@@ -27,9 +31,9 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
       ref={setNodeRef}
       style={style}
       className={clsx(
-        "rounded-2xl border border-transparent bg-white p-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)] @min-[930px]:@max-[1280px]:px-2",
-        "transition-all duration-150",
-        isDragging && "opacity-60 shadow-[0_18px_32px_rgba(3,33,71,0.16)]"
+        "relative shrink-0 rounded-xl border border-[var(--stroke)] bg-white p-3 shadow-sm",
+        "transition-all duration-150 hover:shadow-md",
+        isDragging && "opacity-40"
       )}
       data-testid={`card-${card.id}`}
     >
@@ -53,29 +57,31 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
             {...listeners}
             className="cursor-grab touch-manipulation [overflow-wrap:anywhere] active:cursor-grabbing"
           >
-            <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
+            <h4 className="pr-12 font-display text-base font-semibold leading-6 text-[var(--navy-dark)] pointer-coarse:pr-16">
               {card.title}
             </h4>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--gray-text)]">
+            <p className="mt-1.5 whitespace-pre-wrap text-sm leading-5 text-[var(--gray-text)]">
               {card.details || "No details yet."}
             </p>
           </div>
-          <div className="mt-3 flex items-center justify-between text-xs font-semibold">
+          <div className="absolute right-1 top-2 flex">
             <button
               type="button"
               onClick={() => setEditing(card)}
-              className="py-1 text-[var(--secondary-purple)] hover:underline"
+              className={`${iconButton} hover:bg-sky-50 hover:text-[var(--primary-blue)]`}
               aria-label={`Edit ${card.title}`}
+              title="Edit card"
             >
-              Edit
+              <EditIcon />
             </button>
             <button
               type="button"
               onClick={() => onDelete(card.id)}
-              className="py-1 text-[var(--gray-text)] hover:text-[var(--navy-dark)]"
+              className={`${iconButton} hover:bg-red-50 hover:text-red-700`}
               aria-label={`Delete ${card.title}`}
+              title="Delete card"
             >
-              Remove
+              <DeleteIcon />
             </button>
           </div>
         </>

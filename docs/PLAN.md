@@ -198,3 +198,11 @@ before React processed the pending state reset.
   - Running several browser suites at once caused stalled requests and connection resets, with and without Docker. The same tests passed serially. The underlying cause is not confirmed. Keep browser runs serial.
 - **Success** - Users can chat and see saved AI edits without refreshing. Manual board controls remain usable and only the board persists.
 - [x] **Approval** - User approved Parts 9 and 10, completing the MVP.
+
+## Part 11 - Improve the board layout
+
+- [x] Replace the large header with a slim full-width bar and remove the duplicate column pills.
+- [x] Fill the window with five equal columns that scroll their own cards. Scroll only the board sideways when they do not fit, and stack columns on phones.
+- [x] Replace the Edit and Remove text with icon buttons.
+- [x] **Tests** - On 2027-01-02, lint, the build, 30 frontend tests, 67 backend tests and 15 Chromium tests passed against a local server with temporary storage. Checked screenshots from 390 to 1920 pixels wide and dragged a card from a scrolled column to one off-screen. Then rebuilt the Docker app and checked sign-in, the saved board and logout on port 8000 without editing it.
+- [x] **Approval** - User approved the layout on 2027-01-02.
